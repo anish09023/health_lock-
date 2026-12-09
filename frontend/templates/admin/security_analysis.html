@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}AI analysis logs{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div><h1 class="h3 mb-1">AI analysis logs</h1><p class="text-secondary mb-0">Metadata-only access assessments; scores are not fraud probabilities.</p></div>
+  <a class="btn btn-outline-primary" href="{{ url_for('dashboard.security') }}">Security overview</a>
+</div>
+<form class="card p-3 mb-3" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-sm-4"><label class="form-label" for="risk_level">Risk level</label><select class="form-select" id="risk_level" name="risk_level"><option value="">All</option>{% for level in ['LOW','MEDIUM','HIGH','CRITICAL'] %}<option value="{{ level }}" {% if selected_risk==level %}selected{% endif %}>{{ level }}</option>{% endfor %}</select></div>
+    <div class="col-sm-2"><button class="btn btn-primary" type="submit">Filter</button></div>
+  </div>
+</form>
+<div class="card table-wrap p-3"><div class="table-responsive"><table class="table table-hover align-middle">
+  <thead><tr><th>Time</th><th>Role</th><th>Action</th><th>Prediction</th><th>Risk</th><th>Risk score (0-100)</th><th>Model</th></tr></thead>
+  <tbody>{% for analysis in analyses.items %}
+    <tr><td><a href="{{ url_for('dashboard.security_analysis_detail', analysis_id=analysis.id) }}">{{ analysis.analysis_timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</a></td><td>{{ analysis.user_role }}</td><td>{{ analysis.action_type }}</td><td>{{ analysis.prediction }}</td><td>{{ analysis.risk_level }}</td><td>{{ '%.2f'|format(analysis.risk_score) }}</td><td>{{ analysis.model_version }}</td></tr>
+  {% else %}<tr><td colspan="7">No analysis logs found.</td></tr>{% endfor %}</tbody>
+</table></div>
+<nav aria-label="Analysis log pages"><ul class="pagination mb-0">
+  {% if analyses.has_prev %}<li class="page-item"><a class="page-link" href="{{ url_for('dashboard.security_analysis', page=analyses.prev_num, risk_level=selected_risk) }}">Previous</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">Page {{ analyses.page }} of {{ analyses.pages or 1 }}</span></li>
+  {% if analyses.has_next %}<li class="page-item"><a class="page-link" href="{{ url_for('dashboard.security_analysis', page=analyses.next_num, risk_level=selected_risk) }}">Next</a></li>{% endif %}
+</ul></nav></div>
+{% endblock %}

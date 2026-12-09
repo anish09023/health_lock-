@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Doctor profile{% endblock %}
+{% block content %}
+<div class="card table-wrap p-4"><h1 class="h3">Personal profile</h1><dl class="row mb-0"><dt class="col-sm-3">Name</dt><dd class="col-sm-9">{{ profile.user.full_name }}</dd><dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ profile.user.email }}</dd><dt class="col-sm-3">Specialization</dt><dd class="col-sm-9">{{ profile.specialization }}</dd><dt class="col-sm-3">Qualification</dt><dd class="col-sm-9">{{ profile.qualification }}</dd><dt class="col-sm-3">License</dt><dd class="col-sm-9">{{ profile.license_number }}</dd><dt class="col-sm-3">Department</dt><dd class="col-sm-9">{{ profile.department }}</dd><dt class="col-sm-3">Experience</dt><dd class="col-sm-9">{{ profile.experience_years }} years</dd></dl></div>
+{% endblock %}

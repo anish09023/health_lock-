@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Upload medical record{% endblock %}
+{% block content %}
+<div class="card table-wrap p-4"><h1 class="h4 mb-4">Upload PDF medical record</h1><form method="post" enctype="multipart/form-data">{{ form.hidden_tag() }}<div class="row g-3"><div class="col-md-4">{{ form.patient_id.label(class="form-label") }}{{ form.patient_id(class="form-control") }}</div><div class="col-md-8">{{ form.title.label(class="form-label") }}{{ form.title(class="form-control") }}</div><div class="col-md-6">{{ form.record_type.label(class="form-label") }}{{ form.record_type(class="form-select") }}</div><div class="col-md-6"><label class="form-label" for="file">PDF file</label><input class="form-control" type="file" id="file" name="file" accept=".pdf,application/pdf" required></div><div class="col-12">{{ form.description.label(class="form-label") }}{{ form.description(class="form-control",rows="4") }}</div></div>{{ form.submit(class="btn btn-primary mt-4") }}</form></div>
+{% endblock %}

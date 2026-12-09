@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}AI Security Alerts{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div><h1 class="h3 mb-1">Security alerts</h1><p class="text-secondary mb-0">Alerts are review signals and do not establish malicious intent.</p></div>
+  <a class="btn btn-outline-primary" href="{{ url_for('admin_ai_api.api_ai_dashboard') }}">AI security overview</a>
+</div>
+<form class="card table-wrap p-3 mb-3" method="get" action="{{ url_for('admin_ai_api.api_ai_alerts') }}">
+  <div class="row g-2 align-items-end">
+    <div class="col-lg-3 col-md-6"><label class="form-label" for="alert-search">Search</label><input class="form-control" id="alert-search" name="search" value="{{ search }}" maxlength="100" placeholder="Summary or pseudonymous ID"></div>
+    <div class="col-lg-2 col-md-6"><label class="form-label" for="risk-level">Risk level</label><select class="form-select" id="risk-level" name="risk_level"><option value="">All</option>{% for level in ['LOW','MEDIUM','HIGH','CRITICAL'] %}<option value="{{ level }}" {% if selected_risk == level %}selected{% endif %}>{{ level }}</option>{% endfor %}</select></div>
+    <div class="col-lg-2 col-md-6"><label class="form-label" for="alert-status">Status</label><select class="form-select" id="alert-status" name="status"><option value="">All</option>{% for value,label in [('OPEN','Open'),('UNDER_REVIEW','Under review'),('RESOLVED','Resolved')] %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="col-lg-2 col-md-6"><label class="form-label" for="date-from">From</label><input class="form-control" type="date" id="date-from" name="date_from" value="{{ date_from }}"></div>
+    <div class="col-lg-2 col-md-6"><label class="form-label" for="date-to">To</label><input class="form-control" type="date" id="date-to" name="date_to" value="{{ date_to }}"></div>
+    <div class="col-lg-1 col-md-6"><button class="btn btn-primary w-100" type="submit">Filter</button></div>
+  </div>
+</form>
+<div class="card table-wrap p-3">
+  <div class="table-responsive"><table class="table table-hover align-middle">
+    <thead><tr><th>Alert</th><th>User reference</th><th>Role</th><th>Risk</th><th>Score</th><th>Explanation</th><th>Created</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>{% for alert in alerts.items %}
+      <tr>
+        <td>#{{ alert.id }}</td>
+        <td title="{{ alert.pseudonymous_user_ref }}">{{ alert.pseudonymous_user_ref[:12] }}...</td>
+        <td>{{ alert.user_role }}</td>
+        <td><span class="badge {% if alert.risk_level == 'CRITICAL' %}text-bg-danger{% elif alert.risk_level == 'HIGH' %}text-bg-warning{% elif alert.risk_level == 'MEDIUM' %}text-bg-info{% else %}text-bg-success{% endif %}">{{ alert.risk_level }}</span></td>
+        <td>{% if alert.analysis %}{{ '%.2f'|format(alert.analysis.risk_score) }}{% else %}-{% endif %}</td>
+        <td class="ai-alert-summary">{{ alert.summary }}</td>
+        <td class="text-nowrap">{{ alert.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        <td><span class="badge {% if alert.status == 'OPEN' %}text-bg-danger{% elif alert.status == 'UNDER_REVIEW' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ alert.status|replace('_',' ') }}</span></td>
+        <td class="text-nowrap">
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('dashboard.security_alert_detail', alert_id=alert.id) }}">Details</a>
+          {% if alert.status != 'RESOLVED' %}
+          <form class="d-inline" method="post" action="{{ url_for('dashboard.resolve_security_alert', alert_id=alert.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-outline-success" type="submit">Resolve</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}<tr><td colspan="9" class="text-center text-secondary py-4">No security alerts match these filters.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <nav aria-label="Security alert pages"><ul class="pagination mb-0">
+    {% if alerts.has_prev %}<li class="page-item"><a class="page-link" href="{{ url_for('admin_ai_api.api_ai_alerts', page=alerts.prev_num, per_page=alerts.per_page, status=selected_status, risk_level=selected_risk, search=search, date_from=date_from, date_to=date_to) }}">Previous</a></li>{% endif %}
+    <li class="page-item disabled"><span class="page-link">Page {{ alerts.page }} of {{ alerts.pages or 1 }} - {{ alerts.total }} alerts</span></li>
+    {% if alerts.has_next %}<li class="page-item"><a class="page-link" href="{{ url_for('admin_ai_api.api_ai_alerts', page=alerts.next_num, per_page=alerts.per_page, status=selected_status, risk_level=selected_risk, search=search, date_from=date_from, date_to=date_to) }}">Next</a></li>{% endif %}
+  </ul></nav>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Audit logs{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Audit logs</h1>
+<form class="card table-wrap p-3 mb-3" method="get"><div class="row g-2">
+<div class="col-md-3"><select class="form-select" name="user_id"><option value="">All users</option>{% for user in users %}<option value="{{ user.id }}" {% if request.args.get('user_id')|int == user.id %}selected{% endif %}>{{ user.full_name }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><input class="form-control" name="action" value="{{ request.args.get('action','') }}" placeholder="Action"></div>
+<div class="col-md-2"><select class="form-select" name="status"><option value="">Any status</option><option value="SUCCESS" {% if request.args.get('status')=='SUCCESS' %}selected{% endif %}>Success</option><option value="FAILURE" {% if request.args.get('status')=='FAILURE' %}selected{% endif %}>Failure</option></select></div>
+<div class="col-md-2"><input class="form-control" type="date" name="date_from" value="{{ request.args.get('date_from','') }}"></div>
+<div class="col-md-2"><input class="form-control" type="date" name="date_to" value="{{ request.args.get('date_to','') }}"></div>
+<div class="col-md-1"><input class="form-control" name="search" value="{{ request.args.get('search','') }}" placeholder="Search"></div>
+<div class="col-md-1"><button class="btn btn-primary w-100">Go</button></div>
+</div></form>
+<div class="table-wrap p-3"><div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Resource</th><th>IP</th><th>Status</th></tr></thead><tbody>{% for log in logs %}<tr><td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ log.user.full_name if log.user else 'Anonymous' }}</td><td>{{ log.action }}</td><td>{{ log.resource_type or '-' }} {{ log.resource_id or '' }}</td><td>{{ log.ip_address or '-' }}</td><td><span class="badge {% if log.status=='SUCCESS' %}text-bg-success{% else %}text-bg-danger{% endif %}">{{ log.status }}</span></td></tr>{% else %}<tr><td colspan="6">No audit records</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Security analytics{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div><h1 class="h3 mb-1">Security analytics</h1><p class="text-secondary mb-0">Metadata-only anomaly monitoring; model flags are review signals, not proof.</p></div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-outline-primary" href="{{ url_for('dashboard.security_analysis') }}">Analysis logs</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('dashboard.security_alerts') }}">Alerts</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('dashboard.security_models') }}">Model metrics</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('dashboard.admin') }}">Administration</a>
+  </div>
+</div>
+<form class="card table-wrap p-3 mb-4" method="get">
+  <div class="row g-3 align-items-end">
+    <div class="col-sm-6 col-lg-2"><label class="form-label" for="date_from">From</label><input class="form-control" type="date" id="date_from" name="date_from" value="{{ date_from }}"></div>
+    <div class="col-sm-6 col-lg-2"><label class="form-label" for="date_to">To</label><input class="form-control" type="date" id="date_to" name="date_to" value="{{ date_to }}"></div>
+    <div class="col-sm-6 col-lg-2"><label class="form-label" for="risk_level">Risk</label><select class="form-select" id="risk_level" name="risk_level"><option value="">All</option>{% for level in ['LOW','MEDIUM','HIGH','CRITICAL'] %}<option value="{{ level }}" {% if selected_risk==level %}selected{% endif %}>{{ level }}</option>{% endfor %}</select></div>
+    <div class="col-sm-6 col-lg-2"><label class="form-label" for="user_role">Role</label><select class="form-select" id="user_role" name="user_role"><option value="">All</option>{% for role in ['DOCTOR','PATIENT','ADMIN','UNKNOWN'] %}<option value="{{ role }}" {% if selected_role==role %}selected{% endif %}>{{ role }}</option>{% endfor %}</select></div>
+    <div class="col-lg-2"><button class="btn btn-primary w-100" type="submit">Apply filters</button></div>
+  </div>
+</form>
+<div class="row g-3 mb-4">
+  {% for label,value in [('Analyzed events',total_analyzed),('Normal',normal_events),('Suspicious',suspicious_events),('Model unavailable',unclassified_events),('Low alerts',alert_counts.get('LOW',0)),('Medium alerts',alert_counts.get('MEDIUM',0)),('High alerts',alert_counts.get('HIGH',0)),('Critical alerts',alert_counts.get('CRITICAL',0))] %}
+  <div class="col-sm-6 col-xl"><div class="card metric-card"><div class="card-body"><div class="text-secondary small">{{ label }}</div><div class="h3 mb-0">{{ value }}</div></div></div></div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-8"><div class="card table-wrap p-3"><h2 class="h6">Access anomaly trend</h2><canvas id="trendChart"></canvas></div></div>
+  <div class="col-lg-4"><div class="card table-wrap p-3"><h2 class="h6">Risk distribution</h2><canvas id="riskChart"></canvas></div></div>
+  <div class="col-lg-6"><div class="card table-wrap p-3"><h2 class="h6">Most influential metadata features</h2><canvas id="featureChart"></canvas></div></div>
+  <div class="col-lg-6"><div class="card table-wrap p-3"><div class="d-flex justify-content-between"><h2 class="h6">Recent security alerts</h2><a href="{{ url_for('dashboard.security_alerts') }}">View all</a></div><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Risk</th><th>Role</th><th>Reason</th><th>Status</th><th>Time</th></tr></thead><tbody>
+    {% for alert in recent_alerts %}<tr><td>{{ alert.risk_level }}</td><td>{{ alert.user_role }}</td><td><a href="{{ url_for('dashboard.security_alert_detail', alert_id=alert.id) }}">{{ alert.summary }}</a></td><td>{{ alert.status }}</td><td>{{ alert.created_at.strftime('%Y-%m-%d %H:%M') }}</td></tr>{% else %}<tr><td colspan="5">No alerts match these filters.</td></tr>{% endfor %}
+  </tbody></table></div></div></div>
+  <div class="col-lg-7"><div class="card table-wrap p-3"><div class="d-flex justify-content-between"><h2 class="h6">Recent analysis events</h2><a href="{{ url_for('dashboard.security_analysis') }}">View all</a></div><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Time</th><th>Role</th><th>Action</th><th>Risk</th><th>Score (0-100)</th></tr></thead><tbody>
+    {% for analysis in recent_analyses %}<tr><td><a href="{{ url_for('dashboard.security_analysis_detail', analysis_id=analysis.id) }}">{{ analysis.analysis_timestamp.strftime('%Y-%m-%d %H:%M') }}</a></td><td>{{ analysis.user_role }}</td><td>{{ analysis.action_type }}</td><td>{{ analysis.risk_level }}</td><td>{{ '%.2f'|format(analysis.risk_score) }}</td></tr>{% else %}<tr><td colspan="5">No analysis events match these filters.</td></tr>{% endfor %}
+  </tbody></table></div></div></div>
+  <div class="col-lg-5"><div class="card table-wrap p-3"><h2 class="h6">Activity by pseudonymous user</h2><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Reference</th><th>Role</th><th>Events</th><th>Last seen</th></tr></thead><tbody>
+    {% for item in user_activity %}<tr><td>{{ item.pseudonymous_user_ref[:12] }}…</td><td>{{ item.user_role }}</td><td>{{ item.event_count }}</td><td>{{ item.last_seen.strftime('%Y-%m-%d %H:%M') }}</td></tr>{% else %}<tr><td colspan="4">No activity summaries are available.</td></tr>{% endfor %}
+  </tbody></table></div></div></div>
+  <div class="col-12"><div class="card table-wrap p-3"><h2 class="h6">Active model</h2>
+    {% if active_model %}<p class="mb-1"><strong>{{ active_model.model_version }}</strong> · {{ active_model.model_type }} · trained {{ active_model.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</p><p class="small text-secondary mb-0">Training data: {{ active_model.data_source }}. Synthetic evaluation does not establish real-world detection accuracy.</p>
+    {% else %}<p class="text-secondary mb-0">No active model release is registered; runtime analysis uses rules-only fallback when model artifacts are unavailable.</p>{% endif %}
+  </div></div>
+</div>
+<p class="small text-secondary mt-3">Training labels and evaluation are synthetic experiments. Scores are not fraud probabilities and must not be used as evidence of clinical misconduct.</p>
+<script type="application/json" id="security-chart-data">{{ {'trend':trend,'risk':risk_distribution,'features':influential_features}|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+const analytics=JSON.parse(document.getElementById('security-chart-data').textContent);
+const days=Object.keys(analytics.trend);
+new Chart(document.getElementById('trendChart'),{type:'line',data:{labels:days,datasets:[{label:'Normal',data:days.map(d=>analytics.trend[d].normal),borderColor:'#159895'},{label:'Suspicious',data:days.map(d=>analytics.trend[d].suspicious),borderColor:'#d9534f'},{label:'Model unavailable',data:days.map(d=>analytics.trend[d].unknown),borderColor:'#777'}]},options:{scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+new Chart(document.getElementById('riskChart'),{type:'doughnut',data:{labels:Object.keys(analytics.risk),datasets:[{data:Object.values(analytics.risk),backgroundColor:['#159895','#f0ad4e','#e77929','#d9534f']}]},options:{plugins:{legend:{position:'bottom'}}}});
+new Chart(document.getElementById('featureChart'),{type:'bar',data:{labels:analytics.features.map(item=>item[0]),datasets:[{label:'Aggregate contribution',data:analytics.features.map(item=>item[1]),backgroundColor:'#496a81'}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true}}}});
+</script>
+{% endblock %}

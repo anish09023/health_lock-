@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4"><div><h1 class="h3 mb-1">Administration</h1><p class="text-secondary mb-0">System overview</p></div><a class="btn btn-outline-primary" href="{{ url_for('dashboard.security') }}">Security analytics</a></div>
+<div class="row g-3 mb-4">
+  {% for label,value,icon in [('Users',total_users,'people'),('Patients',total_patients,'person-hearts'),('Doctors',total_doctors,'person-badge'),('Medical records',total_records,'file-earmark-medical')] %}
+  <div class="col-sm-6 col-xl-3"><div class="card metric-card"><div class="card-body d-flex justify-content-between"><div><div class="text-secondary small">{{ label }}</div><div class="h3 mb-0">{{ value }}</div></div><div class="metric-icon"><i class="bi bi-{{ icon }}"></i></div></div></div></div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-5"><div class="card table-wrap p-3"><h2 class="h6">Recent registrations</h2><div class="table-responsive"><table class="table table-sm align-middle"><tbody>{% for user in recent_users %}<tr><td>{{ user.full_name }}</td><td><span class="badge text-bg-light">{{ user.role }}</span></td></tr>{% else %}<tr><td>No users</td></tr>{% endfor %}</tbody></table></div></div></div>
+  <div class="col-lg-7"><div class="card table-wrap p-3"><h2 class="h6">Recent audit activity</h2><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Action</th><th>Status</th><th>Time</th></tr></thead><tbody>{% for log in recent_logs %}<tr><td>{{ log.action }}</td><td>{{ log.status }}</td><td>{{ log.timestamp.strftime('%Y-%m-%d %H:%M') }}</td></tr>{% else %}<tr><td colspan="3">No activity</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+<div class="card table-wrap p-3 mt-4">
+  <h2 class="h6">Cryptographic security</h2>
+  <div class="row g-3 mb-3">
+    {% for label,value in [('Encrypted records',encrypted_record_count),('Integrity checks passed',successful_integrity_checks),('Integrity checks failed',failed_integrity_checks),('Valid signatures',valid_signatures),('Invalid signatures',invalid_signatures)] %}
+    <div class="col-sm-6 col-lg"><div class="text-secondary small">{{ label }}</div><div class="h4 mb-0">{{ value }}</div></div>
+    {% endfor %}
+  </div>
+  <div class="small text-secondary mb-3">Encryption: {% for algorithm,count in encryption_algorithms.items() %}{{ algorithm }} ({{ count }}){% if not loop.last %}, {% endif %}{% else %}No encrypted records{% endfor %}</div>
+  <h3 class="h6">Recent cryptographic events</h3>
+  <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Event</th><th>Status</th><th>Time</th></tr></thead><tbody>
+    {% for event in recent_crypto_events %}<tr><td>{{ event.action }}</td><td>{{ event.status }}</td><td>{{ event.timestamp.strftime('%Y-%m-%d %H:%M') }}</td></tr>{% else %}<tr><td colspan="3">No cryptographic events</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+<div class="row g-3 mt-1"><div class="col-lg-6"><div class="card table-wrap p-3"><h2 class="h6">User distribution</h2><canvas id="roleChart"></canvas></div></div><div class="col-lg-6"><div class="card table-wrap p-3"><h2 class="h6">Record types</h2><canvas id="recordChart"></canvas></div></div></div>
+<script type="application/json" id="chart-data">{{ {'roles':role_counts,'records':record_counts}|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+const chartData=JSON.parse(document.getElementById('chart-data').textContent);
+new Chart(document.getElementById('roleChart'),{type:'doughnut',data:{labels:Object.keys(chartData.roles),datasets:[{data:Object.values(chartData.roles),backgroundColor:['#17324d','#159895','#79bde8']}]},options:{plugins:{legend:{position:'bottom'}}}});
+new Chart(document.getElementById('recordChart'),{type:'bar',data:{labels:Object.keys(chartData.records),datasets:[{data:Object.values(chartData.records),backgroundColor:'#159895'}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+</script>
+{% endblock %}

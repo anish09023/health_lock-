@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">Patients</h1></div>
+<form class="mb-3 d-flex gap-2" method="get"><input class="form-control" name="search" value="{{ search }}" placeholder="Search name or patient ID"><button class="btn btn-primary">Search</button></form>
+<div class="table-wrap p-3"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Blood group</th><th></th></tr></thead><tbody>{% for patient in patients %}<tr><td>{{ patient.id }}</td><td>{{ patient.user.full_name }}</td><td>{{ patient.user.email }}</td><td>{{ patient.blood_group or 'Unknown' }}</td><td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('patients.detail', patient_id=patient.id) }}">View</a></td></tr>{% else %}<tr><td colspan="5">No patients found</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

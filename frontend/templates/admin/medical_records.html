@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Medical records · Administration{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-1">Medical records</h1>
+    <p class="text-secondary mb-0">Administrative record index</p>
+  </div>
+  <a class="btn btn-outline-primary" href="{{ url_for('dashboard.admin') }}">Admin dashboard</a>
+</div>
+<div class="card table-wrap p-3">
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead>
+        <tr><th>Title</th><th>Patient</th><th>Type</th><th>Created</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for record in records %}
+        <tr>
+          <td>{{ record.title }}</td>
+          <td>{{ record.patient.user.full_name }}</td>
+          <td>{{ record.record_type }}</td>
+          <td>{{ record.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('medical_records.detail', record_id=record.id) }}">View</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">No medical records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

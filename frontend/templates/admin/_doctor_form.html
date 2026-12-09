@@ -1,0 +1,11 @@
+<form method="post">
+{{ form.hidden_tag() }}
+<div class="row g-3">
+{% set fields = [form.full_name,form.email] %}
+{% if show_password %}{% set fields = fields + [form.password] %}{% endif %}
+{% set fields = fields + [form.phone,form.specialization,form.qualification,form.license_number,form.department,form.experience_years] %}
+{% for field in fields %}
+<div class="col-md-6">{{ field.label(class="form-label") }}{{ field(class="form-control") }}{% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}</div>
+{% endfor %}
+</div>{{ form.submit(class="btn btn-primary mt-4") }}
+</form>

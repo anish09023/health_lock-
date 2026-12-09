@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Patient registration · HealthLock AI{% endblock %}
+{% block content %}
+<div class="card auth-card p-4">
+  <h1 class="h4 mb-4">Patient registration</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="row g-3">
+      {% for field in [form.full_name, form.email, form.password, form.confirm_password, form.phone, form.date_of_birth, form.gender, form.address, form.blood_group] %}
+      <div class="col-md-6">
+        {{ field.label(class="form-label") }}
+        {{ field(class="form-control" if field.type not in ["SelectField","TextAreaField"] else "form-select" if field.type=="SelectField" else "form-control", rows="3" if field.type=="TextAreaField") }}
+        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+    {{ form.submit(class="btn btn-primary w-100 mt-4") }}
+  </form>
+</div>
+{% endblock %}

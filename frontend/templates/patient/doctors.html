@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Manage doctors{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Doctor access</h1>
+<div class="table-wrap p-3"><table class="table align-middle"><thead><tr><th>Doctor</th><th>Specialization</th><th>Department</th><th>Status</th><th>Action</th></tr></thead><tbody>{% for doctor in doctors %}<tr><td>{{ doctor.user.full_name }}</td><td>{{ doctor.specialization }}</td><td>{{ doctor.department }}</td><td>{% if doctor.id in active_ids %}<span class="badge text-bg-success">Authorized</span>{% else %}<span class="badge text-bg-secondary">No access</span>{% endif %}</td><td>{% if doctor.id in active_ids %}<form method="post" action="{{ url_for('patients.revoke_permission', doctor_id=doctor.id) }}">{{ csrf_token() }}<button class="btn btn-sm btn-outline-danger">Revoke</button></form>{% else %}<form method="post" action="{{ url_for('patients.grant_permission', doctor_id=doctor.id) }}">{{ csrf_token() }}<button class="btn btn-sm btn-outline-primary">Grant access</button></form>{% endif %}</td></tr>{% else %}<tr><td colspan="5">No doctors registered</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

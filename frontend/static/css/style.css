@@ -1,0 +1,18 @@
+:root { --navy:#17324d; --teal:#159895; --light:#f4f7fb; }
+body { background:var(--light); font-family:Inter,Segoe UI,sans-serif; color:#243447; }
+.navbar,.sidebar { background:var(--navy)!important; }
+.sidebar { min-height:calc(100vh - 56px); }
+.sidebar .nav-link { color:#d9e6ef; border-radius:.5rem; margin:.15rem 0; }
+.sidebar .nav-link:hover,.sidebar .nav-link.active { background:rgba(255,255,255,.12); color:#fff; }
+.brand-mark { color:#62d5d1; }
+.metric-card { border:0; border-radius:1rem; box-shadow:0 8px 24px rgba(23,50,77,.08); }
+.metric-icon { width:44px;height:44px;border-radius:.75rem;background:#e7f7f6;color:var(--teal);display:grid;place-items:center;font-size:1.25rem; }
+.table-wrap { background:#fff;border-radius:1rem;box-shadow:0 8px 24px rgba(23,50,77,.06); }
+.btn-primary { background:var(--teal);border-color:var(--teal); }
+.btn-primary:hover { background:#107e7b;border-color:#107e7b; }
+.auth-card { max-width:520px;margin:3rem auto;border:0;border-radius:1rem;box-shadow:0 14px 40px rgba(23,50,77,.12); }
+.content { min-height:calc(100vh - 56px); }
+.ai-chart-panel { min-height:340px; }
+.ai-chart-panel canvas { min-height:270px; }
+.ai-alert-summary,.ai-analysis-explanation { max-width:340px;min-width:180px; }
+@media (max-width:767px){ .sidebar{min-height:auto}.content{padding:1rem!important} }

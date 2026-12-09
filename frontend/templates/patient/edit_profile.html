@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Edit profile{% endblock %}
+{% block content %}
+<div class="card table-wrap p-4"><h1 class="h4">Edit profile</h1><form method="post">{{ form.hidden_tag() }}<div class="mb-3">{{ form.full_name.label(class="form-label") }}{{ form.full_name(class="form-control") }}</div><div class="mb-3">{{ form.phone.label(class="form-label") }}{{ form.phone(class="form-control") }}</div><div class="mb-3">{{ form.address.label(class="form-label") }}{{ form.address(class="form-control",rows="3") }}</div>{{ form.submit(class="btn btn-primary") }}</form></div>
+{% endblock %}

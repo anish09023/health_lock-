@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="py-5 text-center">
+  <div class="card auth-card p-5">
+    <i class="bi bi-shield-lock-fill display-3 brand-mark"></i>
+    <h1 class="h2 mt-3">HealthLock AI</h1>
+    <p class="text-secondary">Privacy-preserving healthcare management platform.</p>
+    {% if current_user.is_authenticated %}
+      <a class="btn btn-primary" href="{{ url_for('dashboard.index') }}">Open dashboard</a>
+    {% else %}
+      <a class="btn btn-primary me-2" href="{{ url_for('auth.login') }}">Sign in</a>
+      <a class="btn btn-outline-primary" href="{{ url_for('auth.register') }}">Patient registration</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

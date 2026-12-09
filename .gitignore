@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+instance/
+encrypted_storage/*
+trained_models/*
+datasets/*
+*.log
+instance/
+healthlock.db
+

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Patient profile{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between"><h1 class="h3">Personal profile</h1><a class="btn btn-primary" href="{{ url_for('patients.edit_profile') }}">Edit</a></div>
+<div class="card table-wrap p-4 mt-3"><dl class="row mb-0"><dt class="col-sm-3">Name</dt><dd class="col-sm-9">{{ profile.user.full_name }}</dd><dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ profile.user.email }}</dd><dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ profile.user.phone or '-' }}</dd><dt class="col-sm-3">Date of birth</dt><dd class="col-sm-9">{{ profile.date_of_birth or '-' }}</dd><dt class="col-sm-3">Gender</dt><dd class="col-sm-9">{{ profile.gender or '-' }}</dd><dt class="col-sm-3">Address</dt><dd class="col-sm-9">{{ profile.address or '-' }}</dd><dt class="col-sm-3">Blood group</dt><dd class="col-sm-9">{{ profile.blood_group or '-' }}</dd></dl></div>
+{% endblock %}

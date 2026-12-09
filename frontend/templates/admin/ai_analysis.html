@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}AI Analysis History{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div><h1 class="h3 mb-1">AI analysis history</h1><p class="text-secondary mb-0">Metadata-only assessments; model scores are not probabilities of fraud.</p></div>
+  <a class="btn btn-outline-primary" href="{{ url_for('admin_ai_api.api_ai_dashboard') }}">AI security overview</a>
+</div>
+<form class="card table-wrap p-3 mb-3" method="get" action="{{ url_for('admin_ai_api.api_ai_analysis') }}">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label" for="risk-level">Risk level</label><select class="form-select" id="risk-level" name="risk_level"><option value="">All</option>{% for level in ['LOW','MEDIUM','HIGH','CRITICAL'] %}<option value="{{ level }}" {% if selected_risk == level %}selected{% endif %}>{{ level }}</option>{% endfor %}</select></div>
+    <div class="col-md-3"><label class="form-label" for="date-from">From</label><input class="form-control" type="date" id="date-from" name="date_from" value="{{ date_from }}"></div>
+    <div class="col-md-3"><label class="form-label" for="date-to">To</label><input class="form-control" type="date" id="date-to" name="date_to" value="{{ date_to }}"></div>
+    <div class="col-md-2"><button class="btn btn-primary" type="submit">Filter</button></div>
+  </div>
+</form>
+<div class="card table-wrap p-3">
+  <div class="table-responsive"><table class="table table-hover align-middle">
+    <thead><tr><th>Analysis</th><th>Timestamp</th><th>Audit event</th><th>Role</th><th>Action</th><th>Prediction</th><th>Anomaly score</th><th>Risk</th><th>Model</th><th>Explanation</th></tr></thead>
+    <tbody>{% for analysis in analyses.items %}
+      <tr>
+        <td><a href="{{ url_for('dashboard.security_analysis_detail', analysis_id=analysis.id) }}">#{{ analysis.id }}</a></td>
+        <td class="text-nowrap">{{ analysis.analysis_timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        <td>{% if analysis.audit_log_id %}Audit #{{ analysis.audit_log_id }}{% else %}Not linked{% endif %}</td>
+        <td>{{ analysis.user_role }}</td>
+        <td>{{ analysis.action_type }}</td>
+        <td>{{ analysis.prediction|replace('_',' ') }}</td>
+        <td>{% if analysis.anomaly_score is not none %}{{ '%.4f'|format(analysis.anomaly_score) }}{% else %}-{% endif %}</td>
+        <td><span class="badge {% if analysis.risk_level == 'CRITICAL' %}text-bg-danger{% elif analysis.risk_level == 'HIGH' %}text-bg-warning{% elif analysis.risk_level == 'MEDIUM' %}text-bg-info{% else %}text-bg-success{% endif %}">{{ analysis.risk_level }} - {{ '%.2f'|format(analysis.risk_score) }}</span></td>
+        <td class="text-break">{{ analysis.model_version }}</td>
+        <td class="ai-analysis-explanation">{{ analysis.explanation }}</td>
+      </tr>
+    {% else %}<tr><td colspan="10" class="text-center text-secondary py-4">No analysis logs match these filters.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <nav aria-label="AI analysis pages"><ul class="pagination mb-0">
+    {% if analyses.has_prev %}<li class="page-item"><a class="page-link" href="{{ url_for('admin_ai_api.api_ai_analysis', page=analyses.prev_num, per_page=analyses.per_page, risk_level=selected_risk, date_from=date_from, date_to=date_to) }}">Previous</a></li>{% endif %}
+    <li class="page-item disabled"><span class="page-link">Page {{ analyses.page }} of {{ analyses.pages or 1 }} - {{ analyses.total }} analyses</span></li>
+    {% if analyses.has_next %}<li class="page-item"><a class="page-link" href="{{ url_for('admin_ai_api.api_ai_analysis', page=analyses.next_num, per_page=analyses.per_page, risk_level=selected_risk, date_from=date_from, date_to=date_to) }}">Next</a></li>{% endif %}
+  </ul></nav>
+</div>
+{% endblock %}

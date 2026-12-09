@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Sign in · HealthLock AI{% endblock %}
+{% block content %}
+<div class="card auth-card p-4">
+  <h1 class="h4 mb-4">Sign in to your account</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">{{ form.email.label(class="form-label") }}{{ form.email(class="form-control") }}</div>
+    <div class="mb-3">{{ form.password.label(class="form-label") }}{{ form.password(class="form-control") }}</div>
+    {{ form.submit(class="btn btn-primary w-100") }}
+  </form>
+  <p class="text-center mt-3 mb-0">Patient? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+</div>
+{% endblock %}

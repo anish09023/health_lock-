@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Patient dashboard{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Patient dashboard</h1><p class="text-secondary">Welcome, {{ profile.user.full_name }}</p>
+<div class="row g-3 mb-4"><div class="col-md-4"><div class="card metric-card"><div class="card-body"><div class="small text-secondary">Medical records</div><div class="h3">{{ record_count }}</div></div></div></div><div class="col-md-4"><div class="card metric-card"><div class="card-body"><div class="small text-secondary">Authorized doctors</div><div class="h3">{{ authorized_count }}</div></div></div></div></div>
+<div class="row g-3"><div class="col-lg-7"><div class="card table-wrap p-3"><h2 class="h6">Recent records</h2><table class="table"><tbody>{% for record in records %}<tr><td>{{ record.title }}</td><td>{{ record.record_type }}</td><td><a href="{{ url_for('medical_records.detail', record_id=record.id) }}">View</a></td></tr>{% else %}<tr><td>No records</td></tr>{% endfor %}</tbody></table></div></div><div class="col-lg-5"><div class="card table-wrap p-3"><h2 class="h6">Recent access history</h2><table class="table table-sm"><tbody>{% for log in recent_logs %}<tr><td>{{ log.action }}</td><td>{{ log.status }}</td></tr>{% else %}<tr><td>No activity</td></tr>{% endfor %}</tbody></table></div></div></div>
+{% endblock %}

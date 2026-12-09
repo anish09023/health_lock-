@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Model evaluation metrics{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div><h1 class="h3 mb-1">Model releases and evaluation</h1><p class="text-secondary mb-0">Synthetic-only results do not establish real-world healthcare fraud detection performance.</p></div>
+  <a class="btn btn-outline-primary" href="{{ url_for('dashboard.security') }}">Security overview</a>
+</div>
+{% for model in models %}
+<div class="card p-4 mb-3">
+  <div class="d-flex justify-content-between"><h2 class="h5">{{ model.model_version }}</h2>{% if model.is_active %}<span class="badge text-bg-success">Active</span>{% endif %}</div>
+  <p class="text-secondary">{{ model.model_type }} · trained {{ model.created_at }}</p>
+  <p>Data source: {{ model.data_source }} · Dataset SHA-256: {{ model.training_data_hash }}</p>
+  <h3 class="h6">Evaluation metrics</h3>
+  <pre class="small bg-light p-3 rounded mb-0">{{ model.metrics|tojson(indent=2) }}</pre>
+</div>
+{% else %}<div class="alert alert-info">No model releases have been registered.</div>{% endfor %}
+{% endblock %}

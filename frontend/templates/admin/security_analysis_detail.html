@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Analysis event details{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div><h1 class="h3 mb-1">Analysis event details</h1><p class="text-secondary mb-0">Pseudonymous reference: {{ analysis.pseudonymous_user_ref[:16] }}…</p></div>
+  <a class="btn btn-outline-primary" href="{{ url_for('dashboard.security_analysis') }}">Back to analysis logs</a>
+</div>
+<div class="card p-4 mb-3"><dl class="row mb-0">
+  <dt class="col-sm-3">Analyzed at</dt><dd class="col-sm-9">{{ analysis.analysis_timestamp }}</dd>
+  <dt class="col-sm-3">Role / action</dt><dd class="col-sm-9">{{ analysis.user_role }} / {{ analysis.action_type }}</dd>
+  <dt class="col-sm-3">Prediction</dt><dd class="col-sm-9">{{ analysis.prediction }}</dd>
+  <dt class="col-sm-3">Anomaly score</dt><dd class="col-sm-9">{{ analysis.anomaly_score if analysis.anomaly_score is not none else 'Unavailable (rules-only fallback)' }} <span class="text-secondary">— not a fraud probability</span></dd>
+  <dt class="col-sm-3">Risk score (0-100) / level</dt><dd class="col-sm-9">{{ '%.2f'|format(analysis.risk_score) }} / {{ analysis.risk_level }}</dd>
+  <dt class="col-sm-3">Model / status</dt><dd class="col-sm-9">{{ analysis.model_version }} / {{ analysis.analysis_status }}</dd>
+  <dt class="col-sm-3">Explanation</dt><dd class="col-sm-9">{{ analysis.explanation }}</dd>
+</dl></div>
+<div class="card p-4"><h2 class="h5">Influential metadata signals</h2>
+  {% if analysis.top_features %}<ul class="mb-0">{% for feature in analysis.top_features %}<li>{{ feature.feature }}: {{ feature.contribution }} ({{ feature.direction }}, {{ feature.source }})</li>{% endfor %}</ul>{% else %}<p class="text-secondary mb-0">No feature explanations were recorded.</p>{% endif %}
+</div>
+{% endblock %}

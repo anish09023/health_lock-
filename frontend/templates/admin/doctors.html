@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Doctors{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h1 class="h3">Doctors</h1><a class="btn btn-primary" href="{{ url_for('doctors.add') }}"><i class="bi bi-plus-lg me-1"></i>Add doctor</a></div>
+<form class="mb-3 d-flex gap-2" method="get"><input class="form-control" name="search" value="{{ search }}" placeholder="Search name, email or license"><button class="btn btn-primary">Search</button></form>
+<div class="table-wrap p-3"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Name</th><th>Specialization</th><th>License</th><th>Status</th><th>Actions</th></tr></thead><tbody>{% for doctor in doctors %}<tr><td>{{ doctor.user.full_name }}</td><td>{{ doctor.specialization }}</td><td>{{ doctor.license_number }}</td><td><span class="badge {% if doctor.user.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">{% if doctor.user.is_active %}Active{% else %}Inactive{% endif %}</span></td><td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('doctors.edit', doctor_id=doctor.id) }}">Edit</a><form class="d-inline" method="post" action="{{ url_for('doctors.change_status', doctor_id=doctor.id) }}">{{ csrf_token() }}<button class="btn btn-sm btn-outline-secondary">Toggle</button></form></td></tr>{% else %}<tr><td colspan="5">No doctors found</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

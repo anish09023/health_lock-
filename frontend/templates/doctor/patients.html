@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Authorized patients{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Authorized patients</h1><form class="mb-3 d-flex gap-2" method="get"><input class="form-control" name="search" value="{{ search }}" placeholder="Search patient"><button class="btn btn-primary">Search</button></form>
+<div class="table-wrap p-3"><table class="table align-middle"><thead><tr><th>ID</th><th>Name</th><th>Email</th><th></th></tr></thead><tbody>{% for patient in patients %}<tr><td>{{ patient.id }}</td><td>{{ patient.user.full_name }}</td><td>{{ patient.user.email }}</td><td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('patients.detail', patient_id=patient.id) }}">View records</a></td></tr>{% else %}<tr><td colspan="4">No authorized patients</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

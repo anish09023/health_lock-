@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Security alerts{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div><h1 class="h3 mb-1">Security alerts</h1><p class="text-secondary mb-0">Alerts are review signals and require human assessment.</p></div>
+  <a class="btn btn-outline-primary" href="{{ url_for('dashboard.security') }}">Security overview</a>
+</div>
+<form class="card p-3 mb-3" method="get">
+  <div class="row g-2 align-items-end">
+    <div class="col-sm-4"><label class="form-label" for="status">Status</label><select class="form-select" id="status" name="status"><option value="">All</option><option value="OPEN" {% if selected_status=='OPEN' %}selected{% endif %}>Open</option><option value="UNDER_REVIEW" {% if selected_status=='UNDER_REVIEW' %}selected{% endif %}>Under review</option><option value="RESOLVED" {% if selected_status=='RESOLVED' %}selected{% endif %}>Resolved</option></select></div>
+    <div class="col-sm-2"><button class="btn btn-primary" type="submit">Filter</button></div>
+  </div>
+</form>
+<div class="card table-wrap p-3"><div class="table-responsive"><table class="table table-hover align-middle">
+  <thead><tr><th>Created</th><th>Risk</th><th>Role</th><th>Summary</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for alert in alerts.items %}
+    <tr><td>{{ alert.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ alert.risk_level }}</td><td>{{ alert.user_role }}</td><td>{{ alert.summary }}</td><td>{{ alert.status }}</td><td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('dashboard.security_alert_detail', alert_id=alert.id) }}">Details</a></td></tr>
+  {% else %}<tr><td colspan="6">No security alerts found.</td></tr>{% endfor %}</tbody>
+</table></div>
+<nav aria-label="Security alert pages"><ul class="pagination mb-0">
+  {% if alerts.has_prev %}<li class="page-item"><a class="page-link" href="{{ url_for('dashboard.security_alerts', page=alerts.prev_num, status=selected_status) }}">Previous</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">Page {{ alerts.page }} of {{ alerts.pages or 1 }}</span></li>
+  {% if alerts.has_next %}<li class="page-item"><a class="page-link" href="{{ url_for('dashboard.security_alerts', page=alerts.next_num, status=selected_status) }}">Next</a></li>{% endif %}
+</ul></nav></div>
+{% endblock %}

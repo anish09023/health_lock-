@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Medical records{% endblock %}
+{% block content %}
+<h1 class="h3 mb-1">Medical records</h1><p class="text-secondary">{{ patient.user.full_name }}</p>
+<div class="table-wrap p-3"><table class="table align-middle"><thead><tr><th>Title</th><th>Type</th><th>Filename</th><th>Uploaded</th><th></th></tr></thead><tbody>{% for record in records %}<tr><td>{{ record.title }}</td><td>{{ record.record_type }}</td><td>{{ record.original_filename }}</td><td>{{ record.created_at.strftime('%Y-%m-%d') }}</td><td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('medical_records.detail', record_id=record.id) }}">View</a><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('medical_records.download', record_id=record.id) }}">Download</a></td></tr>{% else %}<tr><td colspan="5">No medical records</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}
